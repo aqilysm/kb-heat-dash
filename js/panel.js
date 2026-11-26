@@ -17,7 +17,7 @@ export function updatePanelYear(state) {
 // ── Ranking list ───────────────────────────────────────────────
 function renderRanking(state) {
   const metric = document.getElementById('panelMetric').value;
-  const yr     = state.year;
+  const yr = state.year;
 
   const rows = state.cities.map(city => {
     const yd = (state.yearly[city.id] || []).find(d => d.year === yr);
@@ -28,12 +28,11 @@ function renderRanking(state) {
   const maxVal = rows.length ? rows[0].val : 1;
 
   const list = document.getElementById('rankingList');
-  list.innerHTML = rows.map((r, i) => {
-    const pct = maxVal > 0 ? (r.val / maxVal * 100).toFixed(0) : 0;
-    const sel = r.city.id === STATE.activeCity ? ' selected' : '';
-    return `
+    list.innerHTML = rows.map(r => {
+      const pct = maxVal > 0 ? (r.val / maxVal * 100).toFixed(0) : 0;
+      const sel = r.city.id === STATE.activeCity ? ' selected' : '';
+      return `
       <div class="rank-item${sel}" data-city="${r.city.id}">
-        <span class="rank-num">${i + 1}</span>
         <span class="rank-dot" style="background:${r.city.color}"></span>
         <div style="flex:1">
           <div style="display:flex;justify-content:space-between;align-items:center">
@@ -43,41 +42,41 @@ function renderRanking(state) {
           <div class="rank-bar"><div class="rank-bar-inner" style="width:${pct}%;background:${r.city.color}"></div></div>
         </div>
       </div>`;
-  }).join('');
+    }).join('');
 
-  list.querySelectorAll('.rank-item').forEach(el => {
-    el.addEventListener('click', () => {
-      STATE.activeCity = el.dataset.city;
-      renderPanel(state, el.dataset.city);
-      focusCityOnMap(el.dataset.city);
+    list.querySelectorAll('.rank-item').forEach(el => {
+      el.addEventListener('click', () => {
+        STATE.activeCity = el.dataset.city;
+        renderPanel(state, el.dataset.city);
+        focusCityOnMap(el.dataset.city);
+      });
     });
-  });
 
-  document.getElementById('panelTitle').textContent =
-    `Ranking ${yr} · ${metricLabel(metric)}`;
-}
+    document.getElementById('panelTitle').textContent =
+      `Ranking ${yr} · ${metricLabel(metric)}`;
+  }
 
 // ── City detail ────────────────────────────────────────────────
 function renderCityDetail(state, cityId) {
-  const city  = state.cities.find(c => c.id === cityId);
-  const trend = state.trend[cityId];
-  const pred  = state.prediction[cityId];
-  const ws    = state.warmspell[cityId];
-  const yr    = state.year;
-  const yd    = (state.yearly[cityId] || []).find(d => d.year === yr);
-  const enso  = state.enso[cityId];
+      const city = state.cities.find(c => c.id === cityId);
+      const trend = state.trend[cityId];
+      const pred = state.prediction[cityId];
+      const ws = state.warmspell[cityId];
+      const yr = state.year;
+      const yd = (state.yearly[cityId] || []).find(d => d.year === yr);
+      const enso = state.enso[cityId];
 
-  if (!city) return;
+      if (!city) return;
 
-  const detail = document.getElementById('cityDetail');
-  detail.classList.remove('hidden');
+      const detail = document.getElementById('cityDetail');
+      detail.classList.remove('hidden');
 
-  const buktiClass = trend?.bukti || 'lemah';
-  const buktiLabel = { kuat: 'Kuat', moderat: 'Moderat', lemah: 'Lemah' }[buktiClass] || '—';
+      const buktiClass = trend?.bukti || 'lemah';
+      const buktiLabel = { kuat: 'Kuat', moderat: 'Moderat', lemah: 'Lemah' }[buktiClass] || '—';
 
-  const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${city.color}"></span>`;
+      const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${city.color}"></span>`;
 
-  detail.innerHTML = `
+      detail.innerHTML = `
     <h3>${dot} ${city.name}</h3>
 
     ${yd ? `
@@ -126,25 +125,25 @@ function renderCityDetail(state, cityId) {
       ${city.naik_el_nino ? `<span style="font-size:11px">${city.naik_el_nino}</span>` : ''}
     </div>` : ''}
   `;
-}
+    }
 
 // ── Helpers ────────────────────────────────────────────────────
 function formatVal(v, metric) {
-  if (v == null) return '—';
-  if (metric === 'pct_extreme') return v.toFixed(1) + '%';
-  if (metric === 'n_extreme')   return v + ' hr';
-  return v.toFixed(2) + '°';
-}
+      if (v == null) return '—';
+      if (metric === 'pct_extreme') return v.toFixed(1) + '%';
+      if (metric === 'n_extreme') return v + ' hr';
+      return v.toFixed(2) + '°';
+    }
 
 function metricLabel(m) {
-  return {
-    pct_extreme: '% Ekstrem',
-    tmax_mean:   'Tmax Rata-rata',
-    tmax_peak:   'Tmax Puncak',
-    n_extreme:   'Hari Ekstrem',
-  }[m] || m;
-}
+      return {
+        pct_extreme: '% Ekstrem',
+        tmax_mean: 'Tmax Rata-rata',
+        tmax_peak: 'Tmax Puncak',
+        n_extreme: 'Hari Ekstrem',
+      }[m] || m;
+    }
 
 document.getElementById('panelMetric').addEventListener('change', () => {
-  renderPanel(STATE);
-});
+      renderPanel(STATE);
+    });
