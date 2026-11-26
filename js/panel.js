@@ -2,6 +2,7 @@
  * panel.js – ranking kiri & detail kota
  */
 import { STATE } from './main.js';
+import { focusCityOnMap } from './map.js';
 
 export function renderPanel(state, selectedId) {
   if (selectedId) STATE.activeCity = selectedId;
@@ -48,6 +49,7 @@ function renderRanking(state) {
     el.addEventListener('click', () => {
       STATE.activeCity = el.dataset.city;
       renderPanel(state, el.dataset.city);
+      focusCityOnMap(el.dataset.city);
     });
   });
 
@@ -92,7 +94,7 @@ function renderCityDetail(state, cityId) {
     ${trend ? `
     <div class="section-label">Tren 1991–2025</div>
     <div class="stat-row"><span class="label">Sen's slope</span>
-      <span class="val">${trend.tmax_mean?.sen_per_dekade != null ? (trend.tmax_mean.sen_per_dekade * 10).toFixed(3) + ' °C/dek' : '—'}</span></div>
+      <span class="val">${trend.tmax_mean?.sen_per_dekade != null ? trend.tmax_mean.sen_per_dekade.toFixed(3) + ' °C/dek' : '—'}</span></div>
     <div class="stat-row"><span class="label">Bukti MK</span>
       <span class="val ev-badge ${buktiClass}">${buktiLabel}</span></div>
     <div class="stat-row"><span class="label">Proyeksi 2035</span>

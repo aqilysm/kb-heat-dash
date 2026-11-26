@@ -1,33 +1,23 @@
 /**
- * main.js – inisialisasi, state global, routing tab, load data
+ * main.js – state, tab routing, data load
  */
-import { initMap, renderMap, updateMapYear } from './map.js';
-import { renderPanel, updatePanelYear }       from './panel.js';
-import { renderAllCharts }                     from './charts.js';
-import { initSlider }                          from './slider.js';
+import { initMap, renderMap, updateMapYear, invalidateMap } from './map.js';
+import { renderPanel, updatePanelYear } from './panel.js';
+import { renderAllCharts } from './charts.js';
+import { initSlider } from './slider.js';
 
-// ── State global ─────────────────────────────────────────────
 export const STATE = {
-  cities:     [],
-  yearly:     {},
-  enso:       {},
-  trend:      {},
-  projection: {},
-  prediction: {},
-  warmspell:  {},
-  year:       2000,
-  activeCity: null,
-  activeTab:  'peta',
+  cities: [], yearly: {}, enso: {}, trend: {},
+  projection: {}, prediction: {}, warmspell: {},
+  year: 2000, activeCity: null, activeTab: 'peta',
 };
 
-// ── Fetch helpers ─────────────────────────────────────────────
 async function loadJSON(path) {
   const r = await fetch(path);
   if (!r.ok) throw new Error(`HTTP ${r.status}: ${path}`);
   return r.json();
 }
 
-// ── Bootstrap ─────────────────────────────────────────────────
 async function bootstrap() {
   try {
     const [cities, yearly, enso, trend, projection, prediction, warmspell] =
@@ -43,57 +33,76 @@ async function bootstrap() {
 
     Object.assign(STATE, { cities, yearly, enso, trend, projection, prediction, warmspell });
 
-    // header pills
     const meta = document.getElementById('headerMeta');
     const years = Object.values(yearly).flat().map(d => d.year);
     const minY = Math.min(...years), maxY = Math.max(...years);
     meta.innerHTML = `
       <span class="pill pill-year">${minY}–${maxY}</span>
       <span class="pill">${cities.length} Kota</span>
-      <span class="pill">p95 Ambang</span>
+      <span class="pill">p95</span>
     `;
 
-    // initial render
     initMap(STATE);
     renderMap(STATE);
     renderPanel(STATE);
     initSlider(STATE);
     renderAllCharts(STATE);
 
-    // hide slider for non-peta tabs
-    updateSliderVisibility('peta');
+    routeTab('peta');
 
   } catch (err) {
     console.error(err);
     document.getElementById('headerMeta').innerHTML =
-      `<span class="pill" style="color:var(--red)">Gagal memuat data: ${err.message}</span>`;
+      `<span class="pill" style="color:var(--accent)">Gagal memuat data: ${err.message}</span>`;
   }
 }
 
-// ── Tab routing ───────────────────────────────────────────────
+// ── Tab routing ────────────────────────────────────────────────
 function routeTab(tab) {
   STATE.activeTab = tab;
 
+  // tab buttons
   document.querySelectorAll('.tab-btn').forEach(b =>
     b.classList.toggle('active', b.dataset.tab === tab));
 
-  document.querySelectorAll('.tab-panel').forEach(p =>
-    p.classList.toggle('active', p.id === `tab-${tab}`));
+  // peta tab: show map fully, hide overlay, show slider + legend
+  const overlay = document.getElementById('contentOverlay');
+  const slider = document.getElementById('sliderBar');
+  const legend = document.getElementById('mapLegend');
+  const panel = document.getElementById('sidePanel');
+  const mapEl = document.getElementById('map');
+  const isPeta = tab === 'peta';
 
-  updateSliderVisibility(tab);
+  overlay.classList.toggle('hidden', isPeta);
+  slider.style.display = isPeta ? 'flex' : 'none';
+  if (legend) legend.style.display = isPeta ? 'block' : 'none';
+
+  // dim map when overlay active
+  mapEl.style.opacity = isPeta ? '1' : '0.16';
+
+  // extend side panel to bottom when slider is hidden
+  if (panel) {
+    panel.style.bottom = isPeta
+      ? 'calc(var(--slider-h) + 24px)'
+      : '12px';
+  }
+
+  // show correct inner tab panel
+  if (!isPeta) {
+    document.querySelectorAll('.tab-panel').forEach(p =>
+      p.classList.toggle('active', p.id === `tab-${tab}`));
+  }
+
+  // force map resize after transition
+  setTimeout(() => {
+    invalidateMap();
+  }, 450);
 }
 
-function updateSliderVisibility(tab) {
-  const sliderBar = document.getElementById('sliderBar');
-  sliderBar.style.display = (tab === 'peta') ? 'flex' : 'none';
-}
-
-// ── Event wiring ──────────────────────────────────────────────
 document.querySelectorAll('.tab-btn').forEach(btn => {
   btn.addEventListener('click', () => routeTab(btn.dataset.tab));
 });
 
-// ── Year change propagation ───────────────────────────────────
 export function onYearChange(year) {
   STATE.year = year;
   document.getElementById('sliderLabel').textContent = year;
@@ -101,8 +110,7 @@ export function onYearChange(year) {
   updatePanelYear(STATE);
 }
 
-// ── Toast utility ─────────────────────────────────────────────
-export function showToast(msg, ms = 2500) {
+export function showToast(msg, ms = 2200) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.remove('hidden');
@@ -111,4 +119,3 @@ export function showToast(msg, ms = 2500) {
 }
 
 bootstrap();
-

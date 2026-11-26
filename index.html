@@ -9,64 +9,76 @@
 </head>
 <body>
 
-<header class="site-header">
-  <div class="header-brand">
+<!-- ══ PETA FULL VIEWPORT (always background) ══ -->
+<div id="map"></div>
+
+<!-- ══ TOP BAR (brand + tabs) ══ -->
+<div class="topbar">
+  <div class="topbar-brand">
     <div class="brand-mark"></div>
-    <div>
-      <h1>KB-Heat</h1>
-      <p class="brand-sub">Panas Ekstrem · 5 Kota Indonesia · 1991–2035</p>
+    <div class="brand-text">
+      <span class="brand-name">KB-Heat</span>
+      <span class="brand-sep">/</span>
+      <span class="brand-sub">Panas Ekstrem Indonesia</span>
     </div>
   </div>
+
+  <nav class="tab-nav" role="tablist">
+    <button class="tab-btn active" data-tab="peta"      role="tab">Peta</button>
+    <button class="tab-btn"        data-tab="tren"      role="tab">Tren</button>
+    <button class="tab-btn"        data-tab="enso"      role="tab">ENSO</button>
+    <button class="tab-btn"        data-tab="proyeksi"  role="tab">Proyeksi</button>
+    <button class="tab-btn"        data-tab="prediksi"  role="tab">Prediksi</button>
+    <button class="tab-btn"        data-tab="warmspell" role="tab">Warm Spell</button>
+  </nav>
+
   <div class="header-meta" id="headerMeta">
     <span class="pill pill-loading">Memuat…</span>
   </div>
-</header>
+</div>
 
-<nav class="tab-nav" role="tablist">
-  <button class="tab-btn active" data-tab="peta"      role="tab" aria-selected="true">Peta</button>
-  <button class="tab-btn"        data-tab="tren"      role="tab">Tren</button>
-  <button class="tab-btn"        data-tab="enso"      role="tab">ENSO</button>
-  <button class="tab-btn"        data-tab="proyeksi"  role="tab">Proyeksi</button>
-  <button class="tab-btn"        data-tab="prediksi"  role="tab">Prediksi</button>
-  <button class="tab-btn"        data-tab="warmspell" role="tab">Warm Spell</button>
-</nav>
+<!-- ══ LEFT PANEL (floating glass) ══ -->
+<aside class="side-panel" id="sidePanel">
+  <div class="panel-header">
+    <h2 id="panelTitle">Ranking Kota</h2>
+    <select id="panelMetric">
+      <option value="pct_extreme">% Hari Ekstrem</option>
+      <option value="tmax_mean">Tmax Rata-rata (°C)</option>
+      <option value="tmax_peak">Tmax Puncak (°C)</option>
+      <option value="n_extreme">Jumlah Hari Ekstrem</option>
+    </select>
+  </div>
+  <div id="rankingList" class="ranking-list"></div>
+  <div id="cityDetail" class="city-detail hidden"></div>
+</aside>
 
-<div class="slider-bar" id="sliderBar">
+<!-- ══ BOTTOM SLIDER (peta tab only) ══ -->
+<div class="slider-float" id="sliderBar">
   <div class="slider-wrap">
     <label>Tahun <strong id="sliderLabel">2000</strong></label>
     <input type="range" id="yearSlider" min="1991" max="2025" value="2000" step="1"/>
-    <button id="playBtn" title="Putar animasi tahun">&#9654;</button>
+    <button id="playBtn" title="Putar">&#9654;</button>
   </div>
-  <div id="oniStrip" class="oni-strip" title="Fase ENSO per tahun (merah = El Niño, biru = La Niña)"></div>
+  <div id="oniStrip" class="oni-strip" title="Fase ENSO per tahun"></div>
+  <div class="oni-legend">
+    <span class="oni-leg-dot" style="background:#ff453a"></span>El Niño
+    <span class="oni-leg-dot" style="background:#3a3a3c;margin-left:10px"></span>Netral
+    <span class="oni-leg-dot" style="background:#0a84ff;margin-left:10px"></span>La Niña
+  </div>
 </div>
 
-<div class="content-wrap">
+<!-- ══ MAP LEGEND ══ -->
+<div class="map-legend" id="mapLegend">
+  <span class="legend-title">% Hari Ekstrem</span>
+  <div class="legend-gradient"></div>
+  <div class="legend-labels"><span>0%</span><span>50%+</span></div>
+</div>
 
-  <aside class="side-panel" id="sidePanel">
-    <div class="panel-header">
-      <h2 id="panelTitle">Ranking Kota</h2>
-      <select id="panelMetric">
-        <option value="pct_extreme">% Hari Ekstrem</option>
-        <option value="tmax_mean">Tmax Rata-rata (°C)</option>
-        <option value="tmax_peak">Tmax Puncak (°C)</option>
-        <option value="n_extreme">Jumlah Hari Ekstrem</option>
-      </select>
-    </div>
-    <div id="rankingList" class="ranking-list"></div>
-    <div id="cityDetail" class="city-detail hidden"></div>
-  </aside>
+<!-- ══ CONTENT OVERLAY (non-peta tabs) ══ -->
+<div class="content-overlay hidden" id="contentOverlay">
+  <div class="overlay-inner">
 
-  <main class="main-panel">
-
-    <section id="tab-peta" class="tab-panel active">
-      <div id="map" class="leaflet-map"></div>
-      <div class="map-legend" id="mapLegend">
-        <span class="legend-title">% Hari Ekstrem</span>
-        <div class="legend-gradient"></div>
-        <div class="legend-labels"><span>0%</span><span>50%+</span></div>
-      </div>
-    </section>
-
+    <!-- TREN -->
     <section id="tab-tren" class="tab-panel">
       <div class="chart-grid">
         <div class="chart-card full-width">
@@ -89,6 +101,7 @@
       <div class="evidence-grid" id="evidenceGrid"></div>
     </section>
 
+    <!-- ENSO -->
     <section id="tab-enso" class="tab-panel">
       <div class="chart-grid">
         <div class="chart-card full-width">
@@ -97,9 +110,7 @@
         </div>
         <div class="chart-card full-width">
           <h3>Heatmap Bulanan % Ekstrem</h3>
-          <div class="heatmap-ctrl">
-            <div id="cityTabsEnso" class="city-tabs"></div>
-          </div>
+          <div class="heatmap-ctrl"><div id="cityTabsEnso" class="city-tabs"></div></div>
           <div id="heatmapWrap" class="heatmap-wrap"></div>
         </div>
         <div class="chart-card full-width">
@@ -109,6 +120,7 @@
       </div>
     </section>
 
+    <!-- PROYEKSI -->
     <section id="tab-proyeksi" class="tab-panel">
       <div class="chart-grid">
         <div class="chart-card full-width">
@@ -124,6 +136,7 @@
       <div class="backtest-grid" id="backtestGrid"></div>
     </section>
 
+    <!-- PREDIKSI -->
     <section id="tab-prediksi" class="tab-panel">
       <div class="chart-grid">
         <div class="chart-card full-width">
@@ -138,6 +151,7 @@
       <div class="pred-cards" id="predCards"></div>
     </section>
 
+    <!-- WARM SPELL -->
     <section id="tab-warmspell" class="tab-panel">
       <div class="chart-grid">
         <div class="chart-card full-width">
@@ -152,9 +166,10 @@
       <div id="spellTimeline" class="spell-timeline"></div>
     </section>
 
-  </main>
+  </div>
 </div>
 
+<!-- ══ TOAST ══ -->
 <div id="toast" class="toast hidden"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>

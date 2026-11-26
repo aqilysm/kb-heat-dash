@@ -4,8 +4,8 @@
 
 const MONTHS = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 
-Chart.defaults.color = '#6e6e73';
-Chart.defaults.borderColor = '#222222';
+Chart.defaults.color = '#a1a1aa';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.08)';
 Chart.defaults.font.family = "-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif";
 Chart.defaults.font.size   = 12;
 
@@ -118,7 +118,7 @@ function chartSens(state) {
   const cities = state.cities;
   const vals   = cities.map(c => {
     const t = state.trend[c.id];
-    return t?.tmax_mean?.sen_per_dekade != null ? (t.tmax_mean.sen_per_dekade * 10) : 0;
+    return t?.tmax_mean?.sen_per_dekade != null ? t.tmax_mean.sen_per_dekade : 0;
   });
 
   mkChart('chartSens', {
