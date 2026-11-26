@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>KB-Heat — Panas Ekstrem Indonesia</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-brand">
+    <div class="brand-mark"></div>
+    <div>
+      <h1>KB-Heat</h1>
+      <p class="brand-sub">Panas Ekstrem · 5 Kota Indonesia · 1991–2035</p>
+    </div>
+  </div>
+  <div class="header-meta" id="headerMeta">
+    <span class="pill pill-loading">Memuat…</span>
+  </div>
+</header>
+
+<nav class="tab-nav" role="tablist">
+  <button class="tab-btn active" data-tab="peta"      role="tab" aria-selected="true">Peta</button>
+  <button class="tab-btn"        data-tab="tren"      role="tab">Tren</button>
+  <button class="tab-btn"        data-tab="enso"      role="tab">ENSO</button>
+  <button class="tab-btn"        data-tab="proyeksi"  role="tab">Proyeksi</button>
+  <button class="tab-btn"        data-tab="prediksi"  role="tab">Prediksi</button>
+  <button class="tab-btn"        data-tab="warmspell" role="tab">Warm Spell</button>
+</nav>
+
+<div class="slider-bar" id="sliderBar">
+  <div class="slider-wrap">
+    <label>Tahun <strong id="sliderLabel">2000</strong></label>
+    <input type="range" id="yearSlider" min="1991" max="2025" value="2000" step="1"/>
+    <button id="playBtn" title="Putar animasi tahun">&#9654;</button>
+  </div>
+  <div id="oniStrip" class="oni-strip" title="Fase ENSO per tahun (merah = El Niño, biru = La Niña)"></div>
+</div>
+
+<div class="content-wrap">
+
+  <aside class="side-panel" id="sidePanel">
+    <div class="panel-header">
+      <h2 id="panelTitle">Ranking Kota</h2>
+      <select id="panelMetric">
+        <option value="pct_extreme">% Hari Ekstrem</option>
+        <option value="tmax_mean">Tmax Rata-rata (°C)</option>
+        <option value="tmax_peak">Tmax Puncak (°C)</option>
+        <option value="n_extreme">Jumlah Hari Ekstrem</option>
+      </select>
+    </div>
+    <div id="rankingList" class="ranking-list"></div>
+    <div id="cityDetail" class="city-detail hidden"></div>
+  </aside>
+
+  <main class="main-panel">
+
+    <section id="tab-peta" class="tab-panel active">
+      <div id="map" class="leaflet-map"></div>
+      <div class="map-legend" id="mapLegend">
+        <span class="legend-title">% Hari Ekstrem</span>
+        <div class="legend-gradient"></div>
+        <div class="legend-labels"><span>0%</span><span>50%+</span></div>
+      </div>
+    </section>
+
+    <section id="tab-tren" class="tab-panel">
+      <div class="chart-grid">
+        <div class="chart-card full-width">
+          <h3>Tren Tmax Tahunan per Kota</h3>
+          <div class="chart-container"><canvas id="chartTmaxTren"></canvas></div>
+        </div>
+        <div class="chart-card full-width">
+          <h3>Jumlah Hari Ekstrem per Tahun</h3>
+          <div class="chart-container"><canvas id="chartExtremeDays"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Sen's Slope Tmax (°C/dekade)</h3>
+          <div class="chart-container"><canvas id="chartSens"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3>Bukti Statistik — p Holm</h3>
+          <div class="chart-container"><canvas id="chartPval"></canvas></div>
+        </div>
+      </div>
+      <div class="evidence-grid" id="evidenceGrid"></div>
+    </section>
+
+    <section id="tab-enso" class="tab-panel">
+      <div class="chart-grid">
+        <div class="chart-card full-width">
+          <h3>% Hari Ekstrem per Fase ENSO (SON)</h3>
+          <div class="chart-container"><canvas id="chartEnsoPhase"></canvas></div>
+        </div>
+        <div class="chart-card full-width">
+          <h3>Heatmap Bulanan % Ekstrem</h3>
+          <div class="heatmap-ctrl">
+            <div id="cityTabsEnso" class="city-tabs"></div>
+          </div>
+          <div id="heatmapWrap" class="heatmap-wrap"></div>
+        </div>
+        <div class="chart-card full-width">
+          <h3>Model Efek ENSO + Tren (SON, terkoreksi autokorelasi)</h3>
+          <div class="chart-container"><canvas id="chartEnsoModel"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-proyeksi" class="tab-panel">
+      <div class="chart-grid">
+        <div class="chart-card full-width">
+          <h3>Proyeksi Tmax 2026–2035</h3>
+          <div class="proj-city-tabs" id="projCityTabs"></div>
+          <div class="chart-container tall"><canvas id="chartProyeksi"></canvas></div>
+        </div>
+        <div class="chart-card full-width">
+          <h3>Anomali Proyeksi vs Baseline (1991–2020)</h3>
+          <div class="chart-container"><canvas id="chartAnomalyAll"></canvas></div>
+        </div>
+      </div>
+      <div class="backtest-grid" id="backtestGrid"></div>
+    </section>
+
+    <section id="tab-prediksi" class="tab-panel">
+      <div class="chart-grid">
+        <div class="chart-card full-width">
+          <h3>Metrik Model Prediksi Hari Panas (uji)</h3>
+          <div class="chart-container"><canvas id="chartModelMetrics"></canvas></div>
+        </div>
+        <div class="chart-card full-width">
+          <h3>PR-AUC per Kota &amp; Model</h3>
+          <div class="chart-container"><canvas id="chartPrAuc"></canvas></div>
+        </div>
+      </div>
+      <div class="pred-cards" id="predCards"></div>
+    </section>
+
+    <section id="tab-warmspell" class="tab-panel">
+      <div class="chart-grid">
+        <div class="chart-card full-width">
+          <h3>Frekuensi &amp; Durasi Warm Spell per Kota (1991–2025)</h3>
+          <div class="chart-container"><canvas id="chartWarmSpell"></canvas></div>
+        </div>
+        <div class="chart-card full-width">
+          <h3>Distribusi Durasi Warm Spell</h3>
+          <div class="chart-container"><canvas id="chartSpellDist"></canvas></div>
+        </div>
+      </div>
+      <div id="spellTimeline" class="spell-timeline"></div>
+    </section>
+
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/main.js" type="module"></script>
+</body>
+</html>
